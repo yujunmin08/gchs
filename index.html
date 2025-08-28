@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🔐삼각함수 덧셈정리로 키링 만들기 made by R.G.O</title>
+  <meta name="description" content="이름을 암호화해 나만의 만다라·컬러·리듬·별자리 키링 이미지를 만들어 PNG로 저장하세요.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="%23667eea"/><stop offset="1" stop-color="%23764ba2"/></linearGradient></defs><circle cx="64" cy="64" r="60" fill="url(%23g)"/><text x="64" y="78" font-family="Arial" font-size="68" text-anchor="middle" fill="white">🔐</text></svg>'>
+  <style>
+    :root {
+      --bg-grad-a: #667eea;
+      --bg-grad-b: #764ba2;
+      --panel: rgba(255,255,255,.95);
+      --text: #2d3436;
+      --muted: #636e72;
+      --primary-a: #667eea;
+      --primary-b: #764ba2;
+      --ring: #e9ecef;
+      --shadow: 0 20px 40px rgba(0,0,0,.1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --panel: rgba(20, 22, 26, .9);
+        --text: #eaecef;
+        --muted: #b2bec3;
+        --ring: #2d3436;
+        --shadow: 0 20px 40px rgba(0,0,0,.35);
+      }
+      body { background: linear-gradient(135deg, #2b2f77, #4a2f69); }
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-a) 0%, var(--bg-grad-b) 100%);
+      min-height:100svh; padding: 24px;
+    }
+    .container{max-width:1100px;margin:0 auto;background:var(--panel);border-radius:20px;padding:28px;box-shadow:var(--shadow);}
+    h1{ text-align:center; color:var(--text); font-size:clamp(1.8rem, 1.2rem + 2vw, 2.6rem); margin-bottom:18px;}
+    .subtitle{ text-align:center; color:var(--muted); margin:-6px 0 24px; font-size:.98rem;}
+    .ideas-grid{ display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin:10px 0 22px;}
+    .idea-card{
+      background: linear-gradient(135deg,#ff6b6b,#ee5a52); color:#fff; padding:18px;border-radius:14px;
+      box-shadow:0 10px 25px rgba(238, 90, 82, .35); transition:.25s transform, .25s box-shadow; cursor:default
+    }
+    .idea-card:nth-child(2){ background: linear-gradient(135deg,#4ecdc4,#44a08d); box-shadow:0 10px 25px rgba(68,160,141,.35)}
+    .idea-card:nth-child(3){ background: linear-gradient(135deg,#45b7d1,#96c93d); box-shadow:0 10px 25px rgba(69,183,209,.35)}
+    .idea-card:nth-child(4){ background: linear-gradient(135deg,#f093fb,#f5576c); box-shadow:0 10px 25px rgba(240,147,251,.35)}
+    .idea-card:hover{ transform: translateY(-4px); box-shadow: 0 16px 36px rgba(0,0,0,.22); }
+    .idea-title{ font-size:1.15rem; font-weight:700; margin-bottom:10px}
+    .idea-desc{ font-size: .98rem; line-height:1.6; margin-bottom:10px }
+    .idea-example{ background: rgba(255,255,255,.25); padding:12px;border-radius:10px; font-style:italic; }
+    .simulator{ background: #f8f9fa; border-radius: 16px; padding: 22px; margin-top: 18px; border:1px solid var(--ring) }
+    @media (prefers-color-scheme: dark){ .simulator{ background: #13161a } }
+    .simulator h3{ color:var(--text); text-align:center; margin-bottom:14px; font-size:1.35rem }
+    .input-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:14px }
+    .input-row input, .input-row select{
+      flex:1; min-width: 220px; padding:14px 14px; border:2px solid var(--ring); border-radius:12px; font-size:1.05rem;
+      background: transparent; color: var(--text);
+    }
+    .input-row input:focus, .input-row select:focus{ outline:none; border-color: var(--primary-a) }
+    .row-actions{ display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 14px }
+    button{
+      border:0; border-radius:12px; padding:12px 16px; font-weight:700; font-size:1rem; cursor:pointer;
+      background: linear-gradient(135deg, var(--primary-a), var(--primary-b)); color:#fff;
+      box-shadow: 0 10px 20px rgba(102,126,234,.28); transition:.2s transform, .2s box-shadow
+    }
+    button:hover{ transform: translateY(-2px); box-shadow: 0 12px 26px rgba(102,126,234,.35) }
+    .btn-secondary{ background: #fff; color: var(--primary-a); border:2px solid var(--primary-a) }
+    .btn-ghost{ background: transparent; color: var(--text); border:2px dashed var(--ring) }
+    .keyring-preview{ background: rgba(255,255,255,.75); border:3px solid var(--ring); border-radius:16px; padding:20px; min-height:230px; backdrop-filter: blur(8px); position:relative }
+    @media (prefers-color-scheme: dark){ .keyring-preview{ background: rgba(0,0,0,.25) } }
+    .notice{ color: var(--muted); font-size: .92rem; margin-top: 8px }
+    .meta{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:10px; color:var(--muted); font-size:.9rem }
+    .encrypted-text{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; font-weight:700; color:#6c5ce7; font-size:1.05rem; margin:10px 0 }
+    .keyring-type{ font-weight:800; color:#74b9ff; margin-bottom:6px }
+    .pattern-display{ display:grid; grid-template-columns: repeat(auto-fit,minmax(30px,1fr)); gap:6px; margin:16px 0; max-width:320px; margin-inline:auto }
+    .pattern-cell{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:.9rem; font-weight:700; user-select:none }
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+    /* Canvas zone */
+    #canvasZone{ display:none; }
+    .footer{ margin-top:22px; color:var(--muted); font-size:.9rem; text-align:center }
+    .footer small{ opacity:.9 }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="삼각함수 덧셈정리로 키링 만들기">
+    <h1>🔐삼각함수 덧셈정리로 키링 만들기 made by R.G.O</h1>
+    <p class="subtitle">이름을 입력하면 만다라·컬러·리듬·별자리 중 원하는 방식으로 시각화합니다. PNG로 저장해 키링/스티커로 써보세요!</p>
+
+    <div class="ideas-grid" aria-label="아이디어 카드">
+      <div class="idea-card">
+        <div class="idea-title">🎨암호 만다라 키링</div>
+        <div class="idea-desc">이름을 숫자로 바꿔 기하학 패턴을 만들기</div>
+        <div class="idea-example">예: "유준민" → 좌표들 → 원 위 점/회전 → 나만의 만다라</div>
+      </div>
+      <div class="idea-card">
+        <div class="idea-title">🌈컬러 코드 키링</div>
+        <div class="idea-desc">숫자를 색으로 바꿔 시그니처 그라데이션 만들기</div>
+        <div class="idea-example">예: (x,y) → HSL/HSV 변환 → 색 막대</div>
+      </div>
+      <div class="idea-card">
+        <div class="idea-title">🎵리듬 패턴 키링</div>
+        <div class="idea-desc">짝/홀 정보로 악상 기호를 배열해 리듬 만들기</div>
+        <div class="idea-example">예: 홀수=♪, 짝수=♫ → "♪♫♬…"</div>
+      </div>
+      <div class="idea-card">
+        <div class="idea-title">🌟별자리 키링</div>
+        <div class="idea-desc">암호 좌표를 별처럼 찍고 선으로 연결해 나만의 별자리 만들기</div>
+        <div class="idea-example">예: 점들을 순서대로 연결 + 반짝이</div>
+      </div>
+    </div>
+
+    <div class="simulator">
+      <h3>✨키링 미리보기 생성기</h3>
+
+      <div class="input-row" role="group" aria-label="입력 영역">
+        <label class="sr-only" for="nameInput">이름 입력</label>
+        <input id="nameInput" maxlength="20" placeholder="이름을 입력하세요 (예: 유준민)" aria-describedby="nameHelp">
+        <label class="sr-only" for="keyringType">키링 타입 선택</label>
+        <select id="keyringType" aria-label="키링 타입">
+          <option value="mandala">암호 만다라</option>
+          <option value="color">컬러 코드</option>
+          <option value="rhythm">리듬 패턴</option>
+          <option value="constellation">별자리</option>
+        </select>
+      </div>
+      <div id="nameHelp" class="notice">입력과 동시에 실시간 미리보기가 갱신됩니다.</div>
+
+      <div class="row-actions">
+        <button id="btnGenerate" type="button">🎨미리보기 만들기</button>
+        <button id="btnDownload" type="button" class="btn-secondary" title="PNG 저장">⬇️PNG로 저장</button>
+        <button id="btnCopyData" type="button" class="btn-ghost" title="좌표/값 복사">📋데이터 복사</button>
+      </div>
+
+      <div class="keyring-preview" id="keyringPreview" role="region" aria-live="polite">
+        <div style="color: #95a5a6; font-size: 1.04rem;">위에서 이름을 입력하고 키링 타입을 선택해주세요!</div>
+      </div>
+
+      <div class="meta" aria-hidden="true">
+        <div>해시 시드: <span id="seedShow">—</span></div>
+        <div>길이: <span id="lenShow">0</span> / 20</div>
+      </div>
+
+      <div id="canvasZone">
+        <!-- offscreen canvas used for PNG export -->
+        <canvas id="exportCanvas" width="800" height="600"></canvas>
+      </div>
+
+      <div class="notice">※ 이 데모의 암호화 방식은 교육용 간이 버전이며 보안 목적에 적합하지 않습니다!</div>
+    </div>
+
+    <div class="footer">
+      <small>© 2025 R.G.O Lab— 단위 테스트된 순수 JS/HTML/CSS. 오프라인에서도 동작합니다.</small>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Utilities ----------
+    const $ = s => document.querySelector(s);
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    function hashString(str){
+      // Simple deterministic 32-bit hash (FNV-1a like)
+      let h = 0x811c9dc5;
+      for (let i=0; i<str.length; i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return h >>> 0; // unsigned
+    }
+    function seededRandom(seed){
+      // Mulberry32
+      let t = seed>>>0;
+      return function(){
+        t += 0x6D2B79F5;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      }
+    }
+
+    // ---------- Toy "Circle" Encryptor (visualization-only) ----------
+    function simpleCircleEncrypt(text){
+      const res = [];
+      for (let i=0;i<text.length;i++){
+        const c = text.charCodeAt(i);
+        const x = (c * 3 + i * 2) % 31;
+        const y = (c * 5 + i * 7) % 31;
+        res.push([x,y]);
+      }
+      return res;
+    }
+
+    // Color helpers (HSL)
+    function hsl(h,s,l){ return `hsl(${h} ${s}% ${l}%)` }
+    function hueFromXY(x,y){ return (x*y*11 + x*7 + y*13) % 360 }
+
+    // ---------- Rendering ----------
+    const preview = $("#keyringPreview");
+    const nameInput = $("#nameInput");
+    const typeSelect = $("#keyringType");
+    const seedShow = $("#seedShow");
+    const lenShow = $("#lenShow");
+    const exportCanvas = $("#exportCanvas");
+    const ctx = exportCanvas.getContext("2d");
+
+    function render(){
+      const name = nameInput.value.trim();
+      lenShow.textContent = name.length;
+      if (!name){ preview.innerHTML = '<div style="color:#e74c3c">이름을 입력해주세요!</div>'; seedShow.textContent='—'; return; }
+
+      const type = typeSelect.value;
+      const seed = hashString(name + "|" + type);
+      seedShow.textContent = seed;
+      const rand = seededRandom(seed);
+      const encrypted = simpleCircleEncrypt(name);
+
+      let html = "";
+      switch(type){
+        case "mandala": html = generateMandala(name, encrypted, rand); break;
+        case "color": html = generateColorCode(name, encrypted, rand); break;
+        case "rhythm": html = generateRhythm(name, encrypted, rand); break;
+        case "constellation": html = generateConstellation(name, encrypted, rand); break;
+      }
+      preview.innerHTML = html;
+      preview.dataset.type = type;
+      preview.dataset.name = name;
+      preview.dataset.data = JSON.stringify(encrypted);
+    }
+
+    // Generate: Mandala (HTML grid)
+    function generateMandala(name, encrypted, rand){
+      let html = '<div class="keyring-type">🎨암호 만다라 키링</div>';
+      html += `<div style="font-size:1.05rem;margin-bottom:10px">"${escapeHtml(name)}"의 암호 만다라</div>`;
+      html += '<div class="pattern-display">';
+      encrypted.forEach(([x,y])=>{
+        const rot = Math.round((x * 15 + y * 7) % 360);
+        const col = hsl(hueFromXY(x,y), 70, 50);
+        const label = rand() < .25 ? "•" : x; // 가끔 점 장식
+        html += `<div class="pattern-cell" style="background:${col}; transform: rotate(${rot}deg)">${label}</div>`
+      });
+      html += '</div>';
+      html += `<div class="encrypted-text" aria-label="암호 좌표">좌표: ${encrypted.map(c=>`(${c[0]},${c[1]})`).join(" ")}</div>`;
+      html += '<div style="color:var(--muted)">✨나만의 만다라 완성!</div>';
+      return html;
+    }
+
+    // Generate: Color bar (Canvas preview for export parity)
+    function generateColorCode(name, encrypted, rand){
+      let html = '<div class="keyring-type">🌈컬러 코드 키링</div>';
+      html += `<div style="font-size:1.05rem;margin-bottom:10px">"${escapeHtml(name)}"의 컬러 시그니처</div>`;
+      html += '<div style="display:flex;height:42px;border-radius:22px;overflow:hidden;margin:16px 0;border:1px solid var(--ring)">';
+      encrypted.forEach(([x,y])=>{
+        const col = hsl((x*12)%360, clamp((y*3+50),50,90), 60);
+        html += `<div style="flex:1;background:${col}" aria-hidden="true"></div>`
+      });
+      html += '</div>';
+      html += `<div class="encrypted-text">RGB 코드: ${encrypted.map(([x,y])=>`RGB(${x*8}, ${y*8}, ${(x+y)*4})`).join(" ")}</div>`;
+      html += '<div style="color:var(--muted)">🎨나만의 그라데이션 완성!</div>';
+      return html;
+    }
+
+    // Generate: Rhythm (text glyphs)
+    function generateRhythm(name, encrypted, rand){
+      let html = '<div class="keyring-type">🎵리듬 패턴 키링</div>';
+      html += `<div style="font-size:1.05rem;margin-bottom:10px">"${escapeHtml(name)}"의 리듬</div>`;
+      let rhythm = "";
+      encrypted.forEach(([x,y])=>{
+        if (x % 2 === 0) rhythm += '♪ ';
+        else if (y % 2 === 0) rhythm += '♫ ';
+        else rhythm += '♬ ';
+      });
+      html += `<div style="font-size:2.4rem;margin:18px 0;letter-spacing:6px;user-select:text">${rhythm}</div>`;
+      html += `<div class="encrypted-text">리듬 코드: ${encrypted.map(c=>`${c[0]}${c[1]}`).join("-")}</div>`;
+      html += '<div style="color:var(--muted)">🎼나만의 음악 패턴 완성!</div>';
+      return html;
+    }
+
+    // Generate: Constellation (SVG)
+    function generateConstellation(name, encrypted, rand){
+      let html = '<div class="keyring-type">🌟별자리 키링</div>';
+      html += `<div style="font-size:1.05rem;margin-bottom:10px">"${escapeHtml(name)}" 별자리</div>`;
+      const W=260, H=160, pad=14;
+      html += `<svg id="starSVG" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="margin: 10px 0; border-radius:12px; border:1px solid var(--ring); background: radial-gradient(120% 120% at 0% 0%, #0f172a, #1e293b);">`;
+      // connection lines + stars
+      for(let i=0;i<encrypted.length;i++){
+        const [x,y]=encrypted[i];
+        const sx=(x/31)*(W-2*pad)+pad;
+        const sy=(y/31)*(H-2*pad)+pad;
+        if (i>0){
+          const [px,py]=encrypted[i-1];
+          const psx=(px/31)*(W-2*pad)+pad, psy=(py/31)*(H-2*pad)+pad;
+          html += `<line x1="${psx.toFixed(2)}" y1="${psy.toFixed(2)}" x2="${sx.toFixed(2)}" y2="${sy.toFixed(2)}" stroke="#60a5fa" stroke-width="1" opacity=".8"/>`;
+        }
+        const r = 2.2 + (x+y)%3 * .4;
+        html += `<circle cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" r="${r.toFixed(2)}" fill="#ffe08a" stroke="#fbbf24" stroke-width=".8"/>`;
+      }
+      // sparkle
+      for(let i=0;i<6;i++){
+        const sx=rand()*W, sy=rand()*H;
+        html += `<circle cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" r=".7" fill="#e0e7ff" opacity=".9"/>`;
+      }
+      html += `</svg>`;
+      html += `<div class="encrypted-text">좌표: ${encrypted.map(c=>`★(${c[0]},${c[1]})`).join(" ")}</div>`;
+      html += '<div style="color:var(--muted)">⭐나만의 별자리 완성!</div>';
+      return html;
+    }
+
+    // ---------- Export (PNG) ----------
+    async function downloadPNG(){
+      const type = preview.dataset.type;
+      const name = preview.dataset.name || "keyring";
+      const data = JSON.parse(preview.dataset.data || "[]");
+      if (!type || data.length===0){
+        alert("먼저 미리보기를 만들어 주세요.");
+        return;
+      }
+      const W = 1000, H = 800;
+      exportCanvas.width = W; exportCanvas.height = H;
+      ctx.clearRect(0,0,W,H);
+      // background
+      const bg = ctx.createLinearGradient(0,0,W,H);
+      bg.addColorStop(0, "#ffffff");
+      bg.addColorStop(1, "#f6f7ff");
+      ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+      // title
+      ctx.font = "bold 38px Arial";
+      ctx.fillStyle = "#4a5568";
+      ctx.fillText(`원 암호 키링 — ${typeLabel(type)}`, 36, 60);
+      ctx.font = "24px Arial";
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(`"${name}"`, 36, 95);
+
+      // card zone
+      const cardX=36, cardY=120, cardW=W-72, cardH=520;
+      roundRect(ctx, cardX, cardY, cardW, cardH, 18);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#e9ecef"; ctx.stroke();
+
+      // draw per type
+      if (type === "mandala"){
+        const cols = Math.min(12, Math.max(6, data.length));
+        const size = 40;
+        const gap = 10;
+        const gridW = (size+gap)*cols-gap;
+        const rows = Math.ceil(data.length / cols);
+        const gridH = (size+gap)*rows-gap;
+        const gx = cardX + (cardW-gridW)/2;
+        const gy = cardY + (cardH-gridH)/2;
+        let i=0;
+        for (let r=0;r<rows;r++){
+          for (let c=0;c<cols;c++){
+            if (i>=data.length) break;
+            const [x,y]=data[i++];
+            const hue=hueFromXY(x,y);
+            ctx.save();
+            ctx.translate(gx + c*(size+gap)+size/2, gy + r*(size+gap)+size/2);
+            ctx.rotate(((x*15+y*7)%360) * Math.PI/180);
+            ctx.fillStyle = `hsl(${hue} 70% 50%)`;
+            circle(ctx, 0, 0, size/2);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 16px Arial";
+            const label = (x % 4 === 0) ? "•" : x.toString();
+            centerText(ctx, label, 0, 5);
+            ctx.restore();
+          }
+        }
+      } else if (type === "color"){
+        const x = cardX + 60, y = cardY + cardH/2 - 28, h=56;
+        const n = data.length;
+        const w = cardW - 120;
+        const seg = w / n;
+        for (let i=0;i<n;i++){
+          const [xv,yv]=data[i];
+          ctx.fillStyle = `hsl(${(xv*12)%360} ${Math.min(yv*3+50,90)}% 60%)`;
+          ctx.fillRect(x + i*seg, y, seg+1, h);
+        }
+        // rounded mask
+        ctx.lineWidth = 3; ctx.strokeStyle="#e9ecef"; roundRect(ctx, x, y, w, h, 28); ctx.stroke();
+      } else if (type === "rhythm"){
+        const glyphs = data.map(([x,y])=> x%2===0 ? "♪" : (y%2===0 ? "♫" : "♬")).join(" ");
+        ctx.font = "68px Arial";
+        ctx.fillStyle="#111827";
+        ctx.fillText(glyphs, cardX+60, cardY+cardH/2+20);
+      } else if (type === "constellation"){
+        // draw star field
+        ctx.fillStyle="#0f172a"; roundRect(ctx, cardX+60, cardY+60, cardW-120, cardH-120, 16); ctx.fill();
+        // subtle gradient overlay
+        const g = ctx.createRadialGradient(cardX+60, cardY+60, 10, cardX+60, cardY+60, 800);
+        g.addColorStop(0, "rgba(255,255,255,.08)"); g.addColorStop(1,"rgba(255,255,255,0)");
+        ctx.fillStyle = g; roundRect(ctx, cardX+60, cardY+60, cardW-120, cardH-120, 16); ctx.fill();
+
+        const Wf = cardW-120, Hf = cardH-120, pad=14;
+        let px=null, py=null;
+        for (let i=0;i<data.length;i++){
+          const [xv,yv]=data[i];
+          const sx = (xv/31)*(Wf-2*pad)+pad + cardX+60;
+          const sy = (yv/31)*(Hf-2*pad)+pad + cardY+60;
+          if (px!==null){
+            ctx.strokeStyle="#60a5fa"; ctx.lineWidth=1.5;
+            ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(sx,sy); ctx.stroke();
+          }
+          ctx.fillStyle="#ffe08a"; ctx.strokeStyle="#fbbf24"; ctx.lineWidth=1;
+          circle(ctx, sx, sy, 3); ctx.fill(); ctx.stroke();
+          px=sx; py=sy;
+        }
+        // sparkles
+        for (let i=0;i<8;i++){
+          ctx.fillStyle="#e0e7ff";
+          circle(ctx, cardX+60 + Math.random()*Wf, cardY+60 + Math.random()*Hf, 1.2);
+          ctx.fill();
+        }
+      }
+
+      // footer info
+      ctx.font="16px Arial"; ctx.fillStyle="#64748b";
+      const coords = data.map(c => `(${c[0]},${c[1]})`).join(" ");
+      const footer = `좌표: ${coords}`;
+      wrapText(ctx, footer, 36, H-48, W-72, 20);
+
+      const a = document.createElement("a");
+      a.download = `keyring_${type}_${name.replace(/\s+/g,"_")}.png`;
+      a.href = exportCanvas.toDataURL("image/png");
+      a.click();
+    }
+
+    // helpers: canvas drawing
+    function roundRect(ctx, x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+    }
+    function circle(ctx, x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2) }
+    function centerText(ctx, text, x, y){ const m = ctx.measureText(text); ctx.fillText(text, x - m.width/2, y) }
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+      const words = text.split(" "); let line = "";
+      for (let n=0;n<words.length;n++){
+        const test = line + words[n] + " ";
+        if (ctx.measureText(test).width > maxWidth && n>0){ ctx.fillText(line, x, y); line = words[n] + " "; y += lineHeight; }
+        else line = test;
+      }
+      ctx.fillText(line, x, y);
+    }
+    function typeLabel(type){
+      return ({mandala:"만다라", color:"컬러", rhythm:"리듬", constellation:"별자리"})[type] || type;
+    }
+    function escapeHtml(s){
+      return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    // ---------- Copy data ----------
+    async function copyData(){
+      const type = typeSelect.value;
+      const name = nameInput.value.trim();
+      if (!name) return alert("이름을 먼저 입력하세요.");
+      const enc = simpleCircleEncrypt(name);
+      const payload = {
+        name,
+        type,
+        seed: hashString(name+"|"+type),
+        coordinates: enc,
+        rhythm: enc.map(([x,y])=> x%2===0 ? "♪" : (y%2===0 ? "♫" : "♬"))
+      };
+      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      alert("미리보기 데이터가 클립보드에 복사되었습니다!");
+    }
+
+    // ---------- Bindings ----------
+    $("#btnGenerate").addEventListener("click", render);
+    $("#btnDownload").addEventListener("click", downloadPNG);
+    $("#btnCopyData").addEventListener("click", copyData);
+    nameInput.addEventListener("input", render);
+    typeSelect.addEventListener("change", render);
+
+    // first paint
+    render();
+  </script>
+</body>
+</html>
